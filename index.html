@@ -8,15 +8,25 @@
   <link rel="stylesheet" href="style.css">
   <!-- defer: run the script only after the HTML has been read, so the images exist -->
   <script src="game.js" defer></script>
+  <!-- Touch input. Loaded second, because it calls functions from game.js -->
+  <script src="controls.js" defer></script>
 </head>
 <body>
   <main id="stage">
     <!-- Later images are drawn on top of earlier ones -->
     <div id="pet">
       <img id="body" src="assets/me/body.png" alt="">
-      <img id="head" src="assets/me/head/head_0.png" alt="">
-      <img id="face" src="assets/me/face/me_f_neutral.png" alt="">
+      <!-- Everything that moves together with the head -->
+      <div id="head-group">
+        <img id="head" src="assets/me/head/head_0.png" alt="">
+        <img id="face" src="assets/me/face/me_f_neutral.png" alt="">
+        <!-- Invisible: the area where the razor shaves -->
+        <div id="face-hitbox"></div>
+      </div>
     </div>
+
+    <!-- draggable="false" turns off the browser's own image dragging -->
+    <img id="razor" class="prop" src="assets/props/razor.png" alt="Razor" draggable="false">
   </main>
 </body>
 </html>

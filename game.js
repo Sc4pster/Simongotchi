@@ -69,6 +69,8 @@ function catchUp() {
 
 // Shave once: go back one hair stage, show it and save.
 function shave() {
+  catchUp(); // first settle the time that has passed, then shave
+
   if (pet.entropy < 20) pet.entropy = 49;
   else if (pet.entropy < 50) pet.entropy = 79;
   else pet.entropy = 100;

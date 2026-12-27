@@ -36,6 +36,35 @@ body {
   left: 0;
   top: calc(699 / 1698 * 100%);
   width: 100%;
+  transform-origin: bottom; /* the feet stay on the ground */
+  animation: breathe 3.2s ease-in-out infinite alternate;
+}
+
+/* Same size as #pet, so the positions inside it stay the same */
+#head-group {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 54%; /* the chin: the head tilts around this point */
+  animation: bob 3.2s ease-in-out infinite alternate; /* same timing as breathe */
+}
+
+/* The body gets a little taller, and the head rides along on top */
+@keyframes breathe {
+  from { scale: 1 1; }
+  to   { scale: 1 1.02; }
+}
+
+@keyframes bob {
+  from { translate: 0 0; }
+  to   { translate: 0 -0.9%; }
+}
+
+/* For people who turned on "Reduce Motion" on their phone */
+@media (prefers-reduced-motion: reduce) {
+  #body,
+  #head-group {
+    animation: none;
+  }
 }
 
 #head,
@@ -43,4 +72,47 @@ body {
   left: calc(3 / 1002 * 100%);
   top: calc(-12 / 1698 * 100%);
   width: calc(1000 / 1002 * 100%);
+}
+
+/* The skin of the face, a bit smaller than the drawing so its empty corners don't count.
+   To see it while testing, add: background: rgb(255 0 0 / 0.4); */
+#face-hitbox {
+  position: absolute;
+  left: 25%;
+  top: 11%;
+  width: 52%;
+  height: 40%;
+}
+
+/* Things that can be dragged onto the pet */
+.prop {
+  position: fixed;
+  /* env(...) keeps props clear of the iPhone's home bar */
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  width: min(48vw, 27dvh);
+  cursor: grab;
+  touch-action: none; /* dragging a prop must not scroll the page */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  /* transform: glide back after letting go. opacity and scale: reappear after use */
+  transition: transform 0.25s ease-out, opacity 0.3s, scale 0.3s;
+}
+
+.prop.dragging {
+  cursor: grabbing;
+  transition: none; /* follow the finger without delay */
+}
+
+/* Just used: shrink and fade away */
+.prop.used {
+  opacity: 0;
+  scale: 0.6;
+  transition: opacity 0.15s, scale 0.15s;
+  pointer-events: none; /* can't be grabbed while it's gone */
+}
+
+/* The drawing has empty space around it, so move it closer to the corner */
+#razor {
+  left: -4vw;
 }
