@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Use the phone's real width, and draw under the notch too -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Virtual Pet</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- defer: run the script only after the HTML has been read, so the images exist -->
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main id="stage">
+    <!-- Later images are drawn on top of earlier ones -->
+    <div id="pet">
+      <img id="body" src="assets/me/body.png" alt="">
+      <img id="head" src="assets/me/head/head_0.png" alt="">
+      <img id="face" src="assets/me/face/me_f_neutral.png" alt="">
+    </div>
+  </main>
+</body>
+</html>

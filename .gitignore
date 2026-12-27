@@ -1,0 +1,5 @@
+# Krita backup files
+*.kra~
+
+# Private notes
+Idea.txt

@@ -1,0 +1,46 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f1f1f1; /* processing-esque ;) */
+}
+
+/* Fills the screen and centres the pet */
+#stage {
+  height: 100vh;  /* fallback for older browsers */
+  height: 100dvh; /* the height that is really visible, without the browser bars */
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* The 1002x1698 canvas from the reference drawing, shrunk to fit the screen.
+   Positions below are drawing pixels divided by the canvas size, so the
+   layers stay lined up at every screen size. */
+#pet {
+  position: relative;
+  aspect-ratio: 1002 / 1698;
+  width: min(70vw, 45dvh);
+}
+
+#pet img {
+  position: absolute;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none; /* no "Save image" menu on a long press (iOS) */
+}
+
+#body {
+  left: 0;
+  top: calc(699 / 1698 * 100%);
+  width: 100%;
+}
+
+#head,
+#face {
+  left: calc(3 / 1002 * 100%);
+  top: calc(-12 / 1698 * 100%);
+  width: calc(1000 / 1002 * 100%);
+}
