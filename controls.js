@@ -70,14 +70,20 @@ function makeDraggable(prop, target, tip, onTouch) {
   });
 }
 
-// Shake the head from side to side, a bit less each time.
+// Shake the head from side to side: fast and strong at first, then calming down.
+// offset is the moment within the animation, from 0 (start) to 1 (end).
 function wobbleHead() {
   document.getElementById("head-group").animate(
-    {
-      rotate: ["0deg", "-7deg", "6deg", "-4deg", "2deg", "0deg"],
-      scale: ["1", "1.05 0.95", "0.98 1.03", "1.01 0.99", "1", "1"],
-    },
-    { duration: 650, easing: "ease-in-out" }
+    [
+      { offset: 0,    rotate: "0deg",  scale: "1",         easing: "ease-out" },
+      { offset: 0.07, rotate: "-8deg", scale: "1.05 0.95", easing: "ease-in-out" },
+      { offset: 0.2,  rotate: "7deg",  scale: "0.98 1.03", easing: "ease-in-out" },
+      { offset: 0.35, rotate: "-5deg", scale: "1.01 0.99", easing: "ease-in-out" },
+      { offset: 0.53, rotate: "3deg",  scale: "1",         easing: "ease-in-out" },
+      { offset: 0.75, rotate: "-1deg", scale: "1",         easing: "ease-in-out" },
+      { offset: 1,    rotate: "0deg",  scale: "1" },
+    ],
+    { duration: 600 }
   );
 }
 

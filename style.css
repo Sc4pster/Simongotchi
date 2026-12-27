@@ -37,7 +37,7 @@ body {
   top: calc(699 / 1698 * 100%);
   width: 100%;
   transform-origin: bottom; /* the feet stay on the ground */
-  animation: breathe 3.2s ease-in-out infinite alternate;
+  animation: breathe 2.7s ease-in-out infinite alternate;
 }
 
 /* Same size as #pet, so the positions inside it stay the same */
@@ -45,7 +45,7 @@ body {
   position: absolute;
   inset: 0;
   transform-origin: 50% 54%; /* the chin: the head tilts around this point */
-  animation: bob 3.2s ease-in-out infinite alternate; /* same timing as breathe */
+  animation: bob 2.7s ease-in-out infinite alternate; /* same timing as breathe */
 }
 
 /* The body gets a little taller, and the head rides along on top */
