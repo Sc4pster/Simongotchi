@@ -95,8 +95,129 @@ makeDraggable(razor, faceHitbox, { x: 0.37, y: 0.23 }, () => {
   wobbleHead();
 });
 
+// --- Faces ---
+
+const faceImg = document.getElementById("face");
+let reactionTimer = null;
+
+function showFace(name) {
+  faceImg.src = `assets/me/face/me_f_${name}.png`;
+}
+
+// Show a face for a moment, then go back to the one that fits the stats.
+function react(name, milliseconds) {
+  showFace(name);
+  clearTimeout(reactionTimer); // a new reaction replaces the old one
+  reactionTimer = setTimeout(() => showFace(moodFace()), milliseconds);
+}
+
+// Load these now, so the face doesn't flicker the first time it changes.
+const preloaded = ["happy", "neutral", "sad"].map((name) => {
+  const image = new Image();
+  image.src = `assets/me/face/me_f_${name}.png`;
+  return image;
+});
+
+// --- Slap and cuddle ---
+
+// Throw the head to one side and let it swing back.
+//   direction: 1 = to the right, -1 = to the left
+function slap(direction) {
+  document.getElementById("head-group").animate(
+    [
+      { offset: 0,    rotate: "0deg",                  transform: "translateX(0)", easing: "ease-out" },
+      { offset: 0.1,  rotate: `${direction * 20}deg`,  transform: `translateX(${direction * 7}%)`, easing: "ease-in-out" },
+      { offset: 0.35, rotate: `${direction * -9}deg`,  transform: `translateX(${direction * -2}%)`, easing: "ease-in-out" },
+      { offset: 0.6,  rotate: `${direction * 4}deg`,   transform: "translateX(0)", easing: "ease-in-out" },
+      { offset: 1,    rotate: "0deg",                  transform: "translateX(0)" },
+    ],
+    { duration: 700 }
+  );
+  // The whole pet tips over from the feet, a moment later than the head. The head
+  // is part of the pet, so it gets both movements added together.
+  petBox.animate(
+    [
+      { offset: 0,    rotate: "0deg", transform: "translateX(0)", easing: "ease-out" },
+      { offset: 0.17, rotate: `${direction * 8}deg`,  transform: `translateX(${direction * 5}%)`, easing: "ease-in-out" },
+      { offset: 0.45, rotate: `${direction * -4}deg`, transform: "translateX(0)", easing: "ease-in-out" },
+      { offset: 0.72, rotate: `${direction * 1.5}deg`, transform: "translateX(0)", easing: "ease-in-out" },
+      { offset: 1,    rotate: "0deg", transform: "translateX(0)" },
+    ],
+    { duration: 700 }
+  );
+  react("sad", 2000); // placeholder until there is an "ouch" face
+}
+
+function floatHeart(x, y) {
+  const heart = new Image();
+  heart.src = "assets/props/heart.png";
+  heart.className = "heart";
+  heart.style.left = `${x}px`;
+  heart.style.top = `${y}px`;
+  document.body.append(heart);
+  heart.animate(
+    { transform: ["scale(0.3)", "translateY(-60px) scale(1)", "translateY(-140px) scale(0.8)"], opacity: [0, 1, 0] },
+    { duration: 1100, easing: "ease-out", fill: "forwards" }
+  ).onfinish = () => heart.remove();
+}
+
+const TAP_MAX_MOVE = 10;     // pixels: moving further than this is not a tap
+const TAP_MAX_MS = 300;      // holding longer than this is not a tap
+const STROKE_MAX_SPEED = 0.8; // pixels per millisecond: faster is not a gentle stroke
+const STROKE_LENGTH = 150;   // pixels of gentle stroking for one cuddle
+
+// A quick tap on the face is a slap, slow stroking anywhere is a cuddle.
+const petBox = document.getElementById("pet");
+let touch = null; // the finger on the pet, null when there is none
+
+petBox.addEventListener("pointerdown", (event) => {
+  if (!event.isPrimary || event.button !== 0) return;
+  petBox.setPointerCapture(event.pointerId);
+  touch = {
+    startX: event.clientX, startY: event.clientY, startTime: event.timeStamp,
+    x: event.clientX, y: event.clientY, time: event.timeStamp,
+    moved: false, stroked: 0,
+  };
+});
+
+petBox.addEventListener("pointermove", (event) => {
+  if (!touch || !event.isPrimary) return;
+  const distance = Math.hypot(event.clientX - touch.x, event.clientY - touch.y);
+  const speed = distance / Math.max(1, event.timeStamp - touch.time);
+  touch.x = event.clientX;
+  touch.y = event.clientY;
+  touch.time = event.timeStamp;
+  if (Math.hypot(touch.x - touch.startX, touch.y - touch.startY) > TAP_MAX_MOVE) touch.moved = true;
+
+  if (speed <= STROKE_MAX_SPEED && isInside(touch.x, touch.y, petBox)) touch.stroked += distance;
+  if (touch.stroked >= STROKE_LENGTH) {
+    touch.stroked = 0;
+    cuddle();
+    floatHeart(touch.x, touch.y);
+    react("happy", 2000);
+  }
+});
+
+petBox.addEventListener("pointerup", (event) => {
+  if (!touch || !event.isPrimary) return;
+  const isTap = !touch.moved && event.timeStamp - touch.startTime <= TAP_MAX_MS;
+  touch = null;
+  if (!isTap || !isInside(event.clientX, event.clientY, faceHitbox)) return;
+
+  // A slap on the left cheek throws the head to the right, and the other way round.
+  const face = faceHitbox.getBoundingClientRect();
+  slap(event.clientX < face.left + face.width / 2 ? 1 : -1);
+});
+
+petBox.addEventListener("pointercancel", () => { touch = null; });
+
+showFace(moodFace());
+
 // An iPhone often keeps the app in memory instead of reloading it, so main()
 // has to run again whenever the app comes back to the screen.
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") main();
+  if (document.visibilityState === "visible") {
+    main();
+    showFace(moodFace());
+  }
 });

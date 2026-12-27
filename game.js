@@ -79,6 +79,20 @@ function shave() {
 }
 
 
+// One cuddle: raise affection and save.
+function cuddle() {
+  // TODO
+}
+
+
+// Which face fits the pet's stats right now?
+//   returns: "happy", "neutral" or "sad"
+function moodFace() {
+  // TODO: your logic
+  return "neutral";
+}
+
+
 function main() { /* is this how it works in JavaScript? */
   load();
   catchUp();

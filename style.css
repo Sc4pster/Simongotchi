@@ -25,6 +25,11 @@ body {
   width: min(70vw, 45dvh);
 }
 
+#pet {
+  transform-origin: bottom; /* a slap tips the pet over from its feet */
+  touch-action: none; /* stroking the pet must not scroll the page */
+}
+
 #pet img {
   position: absolute;
   user-select: none;
@@ -82,6 +87,14 @@ body {
   top: 11%;
   width: 52%;
   height: 40%;
+}
+
+/* Floats up from the finger during a cuddle */
+.heart {
+  position: fixed;
+  width: 18vw;
+  translate: -50% -50%; /* centre it on the finger */
+  pointer-events: none;
 }
 
 /* Things that can be dragged onto the pet */
