@@ -36,7 +36,7 @@ function decay(value, hoursPassed, lossPerHour) {
 
 
 // The pet's state. Used as is the first time the app is opened.
-let pet = { entropy: 100, hunger: 100, affection: 100, lastUpdated: Date.now() };
+let pet = { entropy: 35, hunger: 100, affection: 100, lastUpdated: Date.now() };
 
 // Store the pet, with the current time as lastUpdated.
 function save() {
