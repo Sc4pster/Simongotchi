@@ -1,0 +1,14 @@
+{
+  "name": "Simongotchi",
+  "short_name": "Simongotchi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f1f1",
+  "theme_color": "#f1f1f1",
+  "icons": [
+    { "src": "assets/icon/icon_192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon/icon_512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

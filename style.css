@@ -2,6 +2,12 @@
   box-sizing: border-box;
 }
 
+/* No zooming (double tap, pinch) and no scrolling: it's an app, not a web page */
+html,
+body {
+  touch-action: none;
+}
+
 body {
   margin: 0;
   background: #f1f1f1; /* processing-esque ;) */

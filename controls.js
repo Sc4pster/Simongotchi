@@ -205,6 +205,7 @@ const STROKE_LENGTH = 150;   // pixels of gentle stroking for one cuddle
 
 // A quick tap on the face is a slap, slow stroking anywhere is a cuddle.
 const petBox = document.getElementById("pet");
+let nextSlap = -1; // direction of the next slap, starting to the left
 let touch = null; // the finger on the pet, null when there is none
 
 petBox.addEventListener("pointerdown", (event) => {
@@ -241,9 +242,9 @@ petBox.addEventListener("pointerup", (event) => {
   touch = null;
   if (!isTap || !isInside(event.clientX, event.clientY, faceHitbox)) return;
 
-  // A slap on the left cheek throws the head to the right, and the other way round.
-  const face = faceHitbox.getBoundingClientRect();
-  slap(event.clientX < face.left + face.width / 2 ? 1 : -1);
+  // Left, right, left, right, no matter where the slap lands.
+  slap(nextSlap);
+  nextSlap = -nextSlap;
 });
 
 petBox.addEventListener("pointercancel", () => { touch = null; });
@@ -264,3 +265,10 @@ document.addEventListener("visibilitychange", () => {
     showFace(moodFace());
   }
 });
+
+// --- Offline use ---
+
+// Service workers only run on a real website, not when opening the file directly.
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("sw.js");
+}
