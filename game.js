@@ -88,6 +88,13 @@ function cuddle() {
 }
 
 
+function punch() {
+  catchUp();
+  pet.affection -= 10;
+  if (pet.affection <= 0) pet.affection = 0;
+  save();
+}
+
 // One portion of food: raise hunger and save. (100 = full, 0 = starving)
 function feed() {
   catchUp();

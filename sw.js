@@ -12,6 +12,7 @@ const FILES = [
   "game.js",
   "controls.js",
   "bars.js",
+  "head.js",
   "rain.js",
   "fly.js",
   "manifest.webmanifest",

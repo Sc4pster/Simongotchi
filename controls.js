@@ -209,6 +209,8 @@ makeDraggable(document.getElementById("chips"), faceHitbox, { x: 0.25, y: 0.33 }
 // Throw the head to one side and let it swing back.
 //   direction: 1 = to the right, -1 = to the left
 function slap(direction) {
+  if (typeof punch === "function") punch(); // in game.js
+  navigator.vibrate?.(40); // Android only. iPhones: see #haptic in index.html
   document.getElementById("head-group").animate(
     [
       { offset: 0,    rotate: "0deg",                  transform: "translateX(0)", easing: "ease-out" },
@@ -268,15 +270,27 @@ const TAP_MAX_MS = 300;      // holding longer than this is not a tap
 const STROKE_MAX_SPEED = 0.8; // pixels per millisecond: faster is not a gentle stroke
 const STROKE_LENGTH = 150;   // pixels of gentle stroking for one cuddle
 
-// A quick tap on the face is a slap, slow stroking anywhere is a cuddle.
+// Is this point on the head (with hair), and not on the body?
+function isOnHead(x, y) {
+  const box = headImg.getBoundingClientRect();
+  const across = (x - box.left) / box.width;
+  const down = (y - box.top) / box.height;
+  return across > 0.1 && across < 0.9 && down > 0.03 && down < 0.92;
+}
+
+// Head: a quick tap on the face is a slap, dragging pulls the head (head.js).
+// Body: slow stroking is a cuddle.
 const petBox = document.getElementById("pet");
 let nextSlap = -1; // direction of the next slap, starting to the left
 let touch = null; // the finger on the pet, null when there is none
 
 petBox.addEventListener("pointerdown", (event) => {
   if (!event.isPrimary || event.button !== 0) return;
-  petBox.setPointerCapture(event.pointerId);
+  const onHead = isOnHead(event.clientX, event.clientY);
+  // Not on the head yet: capturing would keep the tap away from the vibration switch.
+  if (!onHead) petBox.setPointerCapture(event.pointerId);
   touch = {
+    onHead: onHead,
     startX: event.clientX, startY: event.clientY, startTime: event.timeStamp,
     x: event.clientX, y: event.clientY, time: event.timeStamp,
     moved: false, stroked: 0,
@@ -292,7 +306,16 @@ petBox.addEventListener("pointermove", (event) => {
   touch.time = event.timeStamp;
   if (Math.hypot(touch.x - touch.startX, touch.y - touch.startY) > TAP_MAX_MOVE) touch.moved = true;
 
-  if (speed <= STROKE_MAX_SPEED && isInside(touch.x, touch.y, petBox)) touch.stroked += distance;
+  if (touch.onHead) {
+    if (touch.moved) {
+      petBox.setPointerCapture(event.pointerId); // keep pulling outside of the pet
+      pullHead(touch.x - touch.startX, touch.y - touch.startY);
+    }
+    return;
+  }
+
+  const onBody = isInside(touch.x, touch.y, petBox) && !isOnHead(touch.x, touch.y);
+  if (speed <= STROKE_MAX_SPEED && onBody) touch.stroked += distance;
   if (touch.stroked >= STROKE_LENGTH) {
     touch.stroked = 0;
     cuddle();
@@ -305,6 +328,7 @@ petBox.addEventListener("pointerup", (event) => {
   if (!touch || !event.isPrimary) return;
   const isTap = !touch.moved && event.timeStamp - touch.startTime <= TAP_MAX_MS;
   touch = null;
+  releaseHead();
   if (!isTap || !isInside(event.clientX, event.clientY, faceHitbox)) return;
 
   // Left, right, left, right, no matter where the slap lands.
@@ -312,7 +336,10 @@ petBox.addEventListener("pointerup", (event) => {
   nextSlap = -nextSlap;
 });
 
-petBox.addEventListener("pointercancel", () => { touch = null; });
+petBox.addEventListener("pointercancel", () => {
+  touch = null;
+  releaseHead();
+});
 
 showFace(moodFace());
 

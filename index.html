@@ -17,6 +17,7 @@
   <!-- Touch input. Loaded second, because it calls functions from game.js -->
   <script src="controls.js" defer></script>
   <script src="bars.js" defer></script>
+  <script src="head.js" defer></script>
   <!-- The chip rain minigame -->
   <script src="rain.js" defer></script>
   <!-- The fly that visits now and then -->
@@ -50,7 +51,11 @@
         <img id="head" src="assets/me/head/head_0.png" alt="" draggable="false">
         <!-- controls.js adds all the faces here -->
         <!-- Invisible: the area where the razor shaves -->
-        <div id="face-hitbox"></div>
+        <div id="face-hitbox">
+          <!-- Vibration test: iPhones give a small tick when a finger taps a switch, and only
+               then. So every slap also taps this invisible one. -->
+          <label id="haptic" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
+        </div>
       </div>
     </div>
 

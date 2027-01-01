@@ -104,6 +104,17 @@ body {
   height: 40%;
 }
 
+#haptic {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#haptic input {
+  pointer-events: none; /* the finger taps the label around it */
+}
+
 /* Floats up from the finger during a cuddle */
 .heart {
   position: fixed;
