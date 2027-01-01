@@ -56,23 +56,40 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(self.clients.claim()); // also take over pages that are already open
 });
 
-// Try the internet first, so updates always arrive. Without a connection, use the stored copy.
-async function respond(request) {
-  const cache = await caches.open(CACHE);
+// Get the current version from the internet and store it. "no-cache" asks the server
+// whether the file has changed, instead of reusing an old one for 10 minutes.
+async function download(request) {
+  const response = await fetch(request, { cache: "no-cache" });
+  if (response.ok) {
+    const cache = await caches.open(CACHE);
+    await cache.put(request, response.clone());
+  }
+  return response;
+}
+
+// Page and code: internet first, so they always fit together. Stored copy when offline.
+async function respondWithNewest(request) {
   try {
-    // "no-cache" asks the server whether each file is still current. Otherwise the browser
-    // may reuse files for 10 minutes and mix old and new ones after an update.
-    const response = await fetch(request, { cache: "no-cache" });
-    if (response.ok) await cache.put(request, response.clone());
-    return response;
+    return await download(request);
   } catch (error) {
-    const stored = await cache.match(request);
+    const stored = await caches.match(request);
     if (stored) return stored;
     throw error;
   }
 }
 
+// Drawings: stored copy first, so they appear instantly. A changed drawing is fetched in
+// the background and shows up the next time the app is opened.
+async function respondWithStored(event) {
+  const stored = await caches.match(event.request);
+  if (!stored) return download(event.request);
+  event.waitUntil(download(event.request).catch(() => {})); // offline is fine here
+  return stored;
+}
+
 self.addEventListener("fetch", (event) => {
   const sameSite = new URL(event.request.url).origin === location.origin;
-  if (event.request.method === "GET" && sameSite) event.respondWith(respond(event.request));
+  if (event.request.method !== "GET" || !sameSite) return;
+  const isDrawing = event.request.destination === "image";
+  event.respondWith(isDrawing ? respondWithStored(event) : respondWithNewest(event.request));
 });

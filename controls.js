@@ -123,11 +123,25 @@ makeDraggable(razor, faceHitbox, { x: 0.37, y: 0.23 }, () => {
 
 // --- Faces ---
 
-const faceImg = document.getElementById("face");
 let reactionTimer = null;
 
+// All faces lie on top of each other, and only one is visible. Loading a drawing when it
+// is needed could take longer than a bite or a blink lasts.
+const faces = {};
+for (const name of [
+  "happy", "neutral", "neutral_blink", "sad", "eating_001", "eating_002",
+  "ouch_001", "ouch_002", "ouch_003", "ouch_004", "toothless",
+]) {
+  const image = new Image();
+  image.src = `assets/me/face/me_f_${name}.png`;
+  image.className = "face";
+  image.draggable = false;
+  faceHitbox.before(image);
+  faces[name] = image;
+}
+
 function showFace(name) {
-  faceImg.src = `assets/me/face/me_f_${name}.png`;
+  for (const other in faces) faces[other].classList.toggle("visible", other === name);
 }
 
 // Show some faces one after the other, then go back to the one that fits the stats.
@@ -148,16 +162,6 @@ function playFaces(frames) {
 function react(name, milliseconds) {
   playFaces([[name, milliseconds]]);
 }
-
-// Load these now, so the face doesn't flicker the first time it changes.
-const preloaded = [
-  "happy", "neutral", "neutral_blink", "sad", "eating_001", "eating_002",
-  "ouch_001", "ouch_002", "ouch_003", "ouch_004", "toothless",
-].map((name) => {
-  const image = new Image();
-  image.src = `assets/me/face/me_f_${name}.png`;
-  return image;
-});
 
 // --- Blinking ---
 

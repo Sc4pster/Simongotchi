@@ -79,10 +79,19 @@ body {
 }
 
 #head,
-#face {
+.face {
   left: calc(3 / 1002 * 100%);
   top: calc(-12 / 1698 * 100%);
   width: calc(1000 / 1002 * 100%);
+}
+
+/* opacity instead of display, so the browser keeps every face ready */
+.face {
+  opacity: 0;
+}
+
+.face.visible {
+  opacity: 1;
 }
 
 /* The skin of the face, a bit smaller than the drawing so its empty corners don't count.
