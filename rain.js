@@ -18,6 +18,13 @@ const rainScore = document.getElementById("rain-score");
 const rainLives = document.getElementById("rain-lives");
 const rainMessage = document.getElementById("rain-message");
 
+// One chip per life. They stay on the page, and only fade when a life is lost.
+for (let i = 0; i < LIVES; i++) {
+  const image = new Image();
+  image.src = "assets/props/chip.png";
+  rainLives.append(image);
+}
+
 // Everything about the running game, null when there is none.
 let rain = null;
 
@@ -34,7 +41,7 @@ function startRain() {
     lastTime: null,    // when the last frame was drawn
     running: false,
   };
-  rainMessage.textContent = "Drag me to the chips!";
+  rainMessage.textContent = "Fütter mich!";
   showRainStatus();
   movePet(0);
   document.body.classList.add("raining");
@@ -139,12 +146,9 @@ function eatChip() {
 
 function showRainStatus() {
   rainScore.textContent = rain.score;
-  rainLives.replaceChildren(...Array.from({ length: LIVES }, (_, i) => {
-    const image = new Image();
-    image.src = "assets/props/chip.png";
-    if (i >= LIVES - rain.missed) image.className = "lost";
-    return image;
-  }));
+  [...rainLives.children].forEach((image, i) => {
+    image.classList.toggle("lost", i >= LIVES - rain.missed);
+  });
 }
 
 function movePet(x) {

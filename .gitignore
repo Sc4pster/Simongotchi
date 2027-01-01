@@ -1,5 +1,7 @@
 # Krita backup files
 *.kra~
+*.kra-autosave.kra
+*.png~
 
 # Private notes
 Idea.txt

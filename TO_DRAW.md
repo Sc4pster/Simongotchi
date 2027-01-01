@@ -3,17 +3,16 @@
 Faces: 1000x1000 px, transparent, same position as the existing ones, into `assets/me/face/`.
 Props: 1000x1000 px, transparent, into `assets/props/`.
 
-## Next drawing session
+## Done
 
-- [ ] `me_f_neutral_blink.png`: neutral, but with closed eyes (nose and mouth unchanged)
-- [ ] `me_f_ouch.png`: right after a slap
-- [ ] `me_f_toothless.png`: after several quick slaps
-- [ ] `razor.png` again with thicker lines: 40-45 px (now about 27)
-- [ ] `chips.png` again with thicker lines: 40-45 px (now about 19)
+- [x] Neutral blink, four "ouch" faces, toothless, the two fly frames
 
 ## Optional
 
+- [ ] `fly_hit.png`: the fly after being swatted
 - [ ] `me_f_sad_blink.png`
+- [ ] `chip.png`: one single chip for the chip rain, filling most of the canvas. For now it is
+  cut out of `chips.png`.
 - [ ] More food
 
 ## Later, for the creative need

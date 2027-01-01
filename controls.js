@@ -150,11 +150,29 @@ function react(name, milliseconds) {
 }
 
 // Load these now, so the face doesn't flicker the first time it changes.
-const preloaded = ["happy", "neutral", "sad", "eating_001", "eating_002"].map((name) => {
+const preloaded = [
+  "happy", "neutral", "neutral_blink", "sad", "eating_001", "eating_002",
+  "ouch_001", "ouch_002", "ouch_003", "ouch_004", "toothless",
+].map((name) => {
   const image = new Image();
   image.src = `assets/me/face/me_f_${name}.png`;
   return image;
 });
+
+// --- Blinking ---
+
+const BLINK_MS = 130;
+
+// Blink at random moments, so it doesn't look like clockwork. Only the neutral face
+// has a drawing for it.
+function planBlink() {
+  setTimeout(() => {
+    if (reactionTimer === null && moodFace() === "neutral") react("neutral_blink", BLINK_MS);
+    planBlink();
+  }, 2000 + Math.random() * 4000);
+}
+
+planBlink();
 
 // --- Food ---
 
@@ -209,7 +227,22 @@ function slap(direction) {
     ],
     { duration: 700 }
   );
-  react("sad", 2000); // placeholder until there is an "ouch" face
+  showOuch();
+}
+
+// Each slap in a row hurts more. The list goes from the first slap to the last.
+const OUCH_FACES = ["ouch_001", "ouch_002", "ouch_003", "ouch_004", "toothless"];
+const OUCH_MS = 2000; // how long it hurts. A slap within this time counts as "in a row"
+let slapsInARow = 0;
+let lastSlapTime = 0;
+
+function showOuch() {
+  const now = Date.now();
+  if (now - lastSlapTime > OUCH_MS) slapsInARow = 0; // recovered, so start from the beginning
+  lastSlapTime = now;
+  slapsInARow++;
+  const level = Math.min(slapsInARow, OUCH_FACES.length); // stays toothless after the last one
+  react(OUCH_FACES[level - 1], OUCH_MS);
 }
 
 function floatHeart(x, y) {

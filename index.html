@@ -18,6 +18,8 @@
   <script src="controls.js" defer></script>
   <!-- The chip rain minigame -->
   <script src="rain.js" defer></script>
+  <!-- The fly that visits now and then -->
+  <script src="fly.js" defer></script>
 </head>
 <body>
   <main id="stage">
@@ -31,6 +33,12 @@
         <!-- Invisible: the area where the razor shaves -->
         <div id="face-hitbox"></div>
       </div>
+    </div>
+
+    <!-- In front of the pet, but behind the razor and the chips -->
+    <div id="fly">
+      <img src="assets/props/fly_001.png" alt="" draggable="false">
+      <img src="assets/props/fly_002.png" alt="" draggable="false">
     </div>
 
     <!-- draggable="false" turns off the browser's own image dragging -->
