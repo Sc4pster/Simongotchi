@@ -7,9 +7,9 @@ const LIVES = 3;
 const POINTS_PER_CHIP = 2;   // hunger points for each caught chip
 const CHIP_SIZE = 64;        // pixels
 const FIRST_FALL_SPEED = 220; // pixels per second
-const MAX_FALL_SPEED = 620;
+const FALL_SPEED_GROWTH = 70; // higher: the chips get faster sooner
 const FIRST_GAP = 1.1;       // seconds between two chips
-const MIN_GAP = 0.4;
+const GAP_SHRINK = 0.04;     // higher: more chips sooner
 const INTRO_MS = 500;        // the pet shrinks first (same time as in style.css)
 const OUTRO_MS = 2200;       // how long the result stays on screen
 
@@ -60,7 +60,7 @@ function rainFrame(now) {
   rain.untilNext -= seconds;
   if (rain.untilNext <= 0) {
     dropChip();
-    rain.untilNext = Math.max(MIN_GAP, FIRST_GAP - rain.score * 0.02);
+    rain.untilNext = chipGap(rain.score);
   }
 
   const face = faceHitbox.getBoundingClientRect();
@@ -91,6 +91,15 @@ function rainFrame(now) {
   else requestAnimationFrame(rainFrame);
 }
 
+// Both get harder quickly at first and then more slowly, but they never stop.
+function fallSpeed(score) {
+  return FIRST_FALL_SPEED + FALL_SPEED_GROWTH * Math.sqrt(score);
+}
+
+function chipGap(score) {
+  return FIRST_GAP / (1 + GAP_SHRINK * score);
+}
+
 function dropChip() {
   // Not too far from the last one, so every chip can be reached.
   const reach = innerWidth * 0.55;
@@ -102,7 +111,7 @@ function dropChip() {
   const chip = {
     x: left + Math.random() * (right - left),
     y: -CHIP_SIZE,
-    speed: Math.min(MAX_FALL_SPEED, FIRST_FALL_SPEED + rain.score * 8),
+    speed: fallSpeed(rain.score),
     angle: Math.random() * 360,
     spin: Math.random() * 240 - 120, // degrees per second
     image: image,
@@ -186,3 +195,24 @@ for (const type of ["pointerup", "pointercancel"]) {
 }
 
 document.getElementById("rain-quit").addEventListener("click", endRain);
+
+// --- Hint: the can wiggles now and then, so she gets curious ---
+
+const HINT_MIN_MS = 30000;
+const HINT_MAX_MS = 60000;
+
+function planHint() {
+  setTimeout(() => {
+    const can = document.getElementById("chips");
+    const busy = rain || can.classList.contains("dragging") || can.classList.contains("used");
+    if (!busy) {
+      can.animate(
+        { rotate: ["0deg", "-7deg", "7deg", "-5deg", "5deg", "0deg"] },
+        { duration: 600, easing: "ease-in-out" }
+      );
+    }
+    planHint();
+  }, HINT_MIN_MS + Math.random() * (HINT_MAX_MS - HINT_MIN_MS));
+}
+
+planHint();
