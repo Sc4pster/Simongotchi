@@ -102,8 +102,8 @@ function feed() {
 function moodFace() {
   // My Idea: leaving the entropy out of his happyness, so the shaving is it's seperate thing (I can be happy and sad no matter how I look haha)
   let moodFactor = (pet.affection + pet.hunger) / 2;
-  if (moodFactor >= 75) return "happy";
-  else if (moodFactor >= 50) return "neutral";
+  if (moodFactor >= 60) return "happy";
+  else if (moodFactor >= 45) return "neutral";
   else return "sad";
 }
 

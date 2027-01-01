@@ -16,6 +16,7 @@
   <script src="game.js" defer></script>
   <!-- Touch input. Loaded second, because it calls functions from game.js -->
   <script src="controls.js" defer></script>
+  <script src="bars.js" defer></script>
   <!-- The chip rain minigame -->
   <script src="rain.js" defer></script>
   <!-- The fly that visits now and then -->
@@ -23,6 +24,24 @@
 </head>
 <body>
   <main id="stage">
+    <!-- Status bars. The names after "bar-" are the fields of pet in game.js -->
+    <div id="bars">
+      <div class="bar" id="bar-affection">
+        <img class="bar-icon" src="assets/icon/bar_affection.png" alt="Affection" draggable="false">
+        <div class="bar-track">
+          <div class="bar-inside"><div class="bar-fill"></div></div>
+          <img class="bar-frame" src="assets/icon/bar_001.png" alt="" draggable="false">
+        </div>
+      </div>
+      <div class="bar" id="bar-hunger">
+        <img class="bar-icon" src="assets/icon/bar_hunger.png" alt="Hunger" draggable="false">
+        <div class="bar-track">
+          <div class="bar-inside"><div class="bar-fill"></div></div>
+          <img class="bar-frame" src="assets/icon/bar_002.png" alt="" draggable="false">
+        </div>
+      </div>
+    </div>
+
     <!-- Later images are drawn on top of earlier ones -->
     <div id="pet">
       <img id="body" src="assets/me/body.png" alt="" draggable="false">

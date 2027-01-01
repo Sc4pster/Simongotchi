@@ -289,3 +289,71 @@ body.raining #rain {
 #fly.wings-down img:nth-child(2) {
   visibility: visible;
 }
+
+/* --- Status bars --- */
+
+#bars {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  width: min(72vw, 36dvh, 320px);
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+body.raining #bars {
+  opacity: 0; /* the score is shown there */
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bar-icon {
+  width: 14%;
+}
+
+/* Shows only the part of the 1000x1000 drawing with the bar in it: 780 x 150 pixels,
+   starting at (110, 425). All positions below are measured in that part. */
+.bar-track {
+  position: relative;
+  flex: 1;
+  aspect-ratio: 780 / 150;
+  overflow: hidden;
+}
+
+.bar-frame {
+  position: absolute;
+  left: calc(-110 / 780 * 100%);
+  top: calc(-425 / 150 * 100%);
+  width: calc(1000 / 780 * 100%);
+}
+
+/* The straight edges of this box are hidden under the hand-drawn lines */
+.bar-inside {
+  position: absolute;
+  left: calc(22 / 780 * 100%);
+  top: calc(26 / 150 * 100%);
+  width: calc(730 / 780 * 100%);
+  height: calc(96 / 150 * 100%);
+  background: white;
+  border-radius: calc(10 / 730 * 100%) / calc(10 / 96 * 100%); /* hides the corners too */
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: #6cc067;
+  transition: width 0.4s ease-out, background-color 0.4s;
+}
+
+.bar-fill.medium {
+  background: #ffc438;
+}
+
+.bar-fill.low {
+  background: #ff3b30;
+}

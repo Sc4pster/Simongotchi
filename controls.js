@@ -230,8 +230,9 @@ function slap(direction) {
   showOuch();
 }
 
-// Each slap in a row hurts more. The list goes from the first slap to the last.
-const OUCH_FACES = ["ouch_001", "ouch_002", "ouch_003", "ouch_004", "toothless"];
+// Slaps in a row hurt more and more. The list goes from the first face to the last.
+const OUCH_FACES = ["sad", "ouch_003", "ouch_004", "toothless"];
+const SLAPS_PER_FACE = 3;
 const OUCH_MS = 2000; // how long it hurts. A slap within this time counts as "in a row"
 let slapsInARow = 0;
 let lastSlapTime = 0;
@@ -240,9 +241,9 @@ function showOuch() {
   const now = Date.now();
   if (now - lastSlapTime > OUCH_MS) slapsInARow = 0; // recovered, so start from the beginning
   lastSlapTime = now;
+  const level = Math.floor(slapsInARow / SLAPS_PER_FACE); // slaps 0, 1, 2 -> 0, then 1, ...
   slapsInARow++;
-  const level = Math.min(slapsInARow, OUCH_FACES.length); // stays toothless after the last one
-  react(OUCH_FACES[level - 1], OUCH_MS);
+  react(OUCH_FACES[Math.min(level, OUCH_FACES.length - 1)], OUCH_MS); // ends at the last one
 }
 
 function floatHeart(x, y) {

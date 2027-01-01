@@ -12,6 +12,8 @@ const FLY_LANDING_CHANCE = 0.3; // how likely each dart ends with a landing
 const FLY_MIN_SIT = 0.4;        // seconds it stays after landing
 const FLY_MAX_SIT = 0.8;
 const FLY_OPEN_CHANCE = 1 / 3;  // how likely it shows up soon after opening the app
+const FLY_MIN_OPEN_MS = 10000;  // and how soon that is
+const FLY_MAX_OPEN_MS = 20000;
 const FLY_MIN_BREAK_MS = 3 * 60000; // between two visits
 const FLY_MAX_BREAK_MS = 5 * 60000;
 
@@ -140,17 +142,26 @@ function changeAffection(points) {
   if (reactionTimer === null) showFace(moodFace());
 }
 
-// Got it: the pet gets its lost affection back, and the fly drops off the screen.
-function swatFly() {
+// Got it: the pet gets its lost affection back, and the fly is flung off the screen.
+//   tapX, tapY: where the finger hit. The fly goes off in the opposite direction.
+function swatFly(tapX, tapY) {
   const { x, y, drained } = fly;
   changeAffection(drained);
   react("happy", 1500);
   fly = null; // stops flyFrame
 
-  const at = (dy, turn) => `translate(${x - FLY_HALF}px, ${y - FLY_HALF + dy}px) rotate(${turn}deg)`;
+  // Direction away from the finger, a bit upwards. Random if it was hit in the middle.
+  let angle = Math.atan2(y - tapY - 8, x - tapX);
+  if (Math.hypot(x - tapX, y - tapY) < 6) angle = randomBetween(-Math.PI, 0);
+  const far = innerWidth + innerHeight; // surely outside the screen
+  const spin = Math.cos(angle) < 0 ? -1440 : 1440; // four turns, in the flying direction
+
+  const at = (distance, turn) =>
+    `translate(${x - FLY_HALF + Math.cos(angle) * distance}px, ` +
+    `${y - FLY_HALF + Math.sin(angle) * distance}px) rotate(${turn}deg)`;
   flyBox.animate(
-    { transform: [at(0, 0), at(-40, 200), at(innerHeight, 900)] },
-    { duration: 900, easing: "ease-in" }
+    { transform: [at(0, 0), at(far, spin)] },
+    { duration: 600 }
   ).onfinish = () => {
     if (!fly) flyBox.classList.remove("visible");
   };
@@ -163,8 +174,8 @@ function endFly() {
   planFly(randomBetween(FLY_MIN_BREAK_MS, FLY_MAX_BREAK_MS));
 }
 
-flyBox.addEventListener("pointerdown", () => {
-  if (fly) swatFly();
+flyBox.addEventListener("pointerdown", (event) => {
+  if (fly) swatFly(event.clientX, event.clientY);
 });
 
 // --- When does it come? ---
@@ -189,7 +200,7 @@ function appOpened() {
   if (fly) return;
   const breakLeft = Math.max(0, Number(localStorage.getItem("flyNext")) - Date.now());
   const wait = Math.random() < FLY_OPEN_CHANCE
-    ? randomBetween(8000, 60000)
+    ? randomBetween(FLY_MIN_OPEN_MS, FLY_MAX_OPEN_MS)
     : randomBetween(FLY_MIN_BREAK_MS, FLY_MAX_BREAK_MS);
   waitForFly(Math.max(breakLeft, wait));
 }
