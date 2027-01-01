@@ -39,16 +39,25 @@ const FILES = [
   "assets/props/heart.png",
 ];
 
-// First visit: store all files.
+// First visit, and whenever this file changes: store all files. "reload" skips the
+// browser's own short-term cache, which may still hold old versions.
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)));
+  const requests = FILES.map((file) => new Request(file, { cache: "reload" }));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(requests)));
+  self.skipWaiting(); // replace an older service worker right away
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim()); // also take over pages that are already open
 });
 
 // Try the internet first, so updates always arrive. Without a connection, use the stored copy.
 async function respond(request) {
   const cache = await caches.open(CACHE);
   try {
-    const response = await fetch(request);
+    // "no-cache" asks the server whether each file is still current. Otherwise the browser
+    // may reuse files for 10 minutes and mix old and new ones after an update.
+    const response = await fetch(request, { cache: "no-cache" });
     if (response.ok) await cache.put(request, response.clone());
     return response;
   } catch (error) {
