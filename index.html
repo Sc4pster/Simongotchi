@@ -16,6 +16,8 @@
   <script src="game.js" defer></script>
   <!-- Touch input. Loaded second, because it calls functions from game.js -->
   <script src="controls.js" defer></script>
+  <!-- The chip rain minigame -->
+  <script src="rain.js" defer></script>
 </head>
 <body>
   <main id="stage">
@@ -34,6 +36,14 @@
     <!-- draggable="false" turns off the browser's own image dragging -->
     <img id="razor" class="prop" src="assets/props/razor.png" alt="Razor" draggable="false">
     <img id="chips" class="prop" src="assets/props/chips.png" alt="Chips" draggable="false">
+
+    <!-- Chip rain: covers the whole screen while the game runs -->
+    <div id="rain">
+      <div id="rain-score"></div>
+      <div id="rain-lives"></div>
+      <div id="rain-message"></div>
+      <button id="rain-quit" aria-label="Stop the game">✕</button>
+    </div>
   </main>
 </body>
 </html>

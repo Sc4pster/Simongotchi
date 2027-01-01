@@ -11,6 +11,7 @@ const FILES = [
   "style.css",
   "game.js",
   "controls.js",
+  "rain.js",
   "manifest.webmanifest",
   "assets/icon/icon_180.png",
   "assets/me/body.png",
@@ -25,6 +26,7 @@ const FILES = [
   "assets/me/face/me_f_eating_002.png",
   "assets/props/razor.png",
   "assets/props/chips.png",
+  "assets/props/chip.png",
   "assets/props/heart.png",
 ];
 

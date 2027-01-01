@@ -9,18 +9,29 @@ function isInside(x, y, element) {
 }
 
 const PROP_RETURN_MS = 900; // how long a used prop stays away
+const HOLD_MS = 1000;       // how long to press a prop to charge it up
+const HOLD_MAX_MOVE = 10;   // pixels: moving further than this is a drag, not a hold
 
 // Let a prop be dragged around; it glides back when let go.
 //   tip:     the part of the prop that has to touch the target, as fractions of
 //            its image: { x: 0, y: 0 } is the top left, { x: 1, y: 1 } the bottom right
 //   onTouch: called when the tip enters the target. The prop then disappears
 //            and comes back in its corner, so this happens once per drag.
-function makeDraggable(prop, target, tip, onTouch) {
+//   onHold:  optional, called when the prop is pressed without moving for HOLD_MS.
+//            It shakes more and more while it charges up.
+function makeDraggable(prop, target, tip, onTouch, onHold = null) {
   let start = null; // where the drag began, null when not dragging
+  let holdTimer = null;
+
+  function cancelHold() {
+    clearTimeout(holdTimer);
+    prop.classList.remove("charging");
+  }
 
   // End the drag and send the prop back to its place.
   function stop() {
     start = null;
+    cancelHold();
     prop.classList.remove("dragging");
     prop.style.transform = "";
   }
@@ -28,6 +39,7 @@ function makeDraggable(prop, target, tip, onTouch) {
   // End the drag, but vanish on the spot and reappear in the corner later.
   function useUp() {
     start = null;
+    cancelHold();
     prop.classList.remove("dragging");
     prop.classList.add("used");
     setTimeout(() => {
@@ -43,12 +55,23 @@ function makeDraggable(prop, target, tip, onTouch) {
     start = { x: event.clientX, y: event.clientY };
     prop.setPointerCapture(event.pointerId); // keep getting events outside the prop
     prop.classList.add("dragging");
+
+    if (onHold) {
+      prop.classList.add("charging");
+      holdTimer = setTimeout(() => {
+        useUp();
+        // Let go of the finger, so the minigame can follow it from here on.
+        if (prop.hasPointerCapture(event.pointerId)) prop.releasePointerCapture(event.pointerId);
+        onHold();
+      }, HOLD_MS);
+    }
   });
 
   prop.addEventListener("pointermove", (event) => {
     if (!start || !event.isPrimary) return;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
+    if (Math.hypot(dx, dy) > HOLD_MAX_MOVE) cancelHold();
     prop.style.transform = `translate(${dx}px, ${dy}px)`;
 
     const box = prop.getBoundingClientRect();
@@ -68,6 +91,9 @@ function makeDraggable(prop, target, tip, onTouch) {
   prop.addEventListener("pointercancel", () => {
     if (start) stop();
   });
+
+  // Some browsers open an image menu on a long press.
+  prop.addEventListener("contextmenu", (event) => event.preventDefault());
 }
 
 // Shake the head from side to side: fast and strong at first, then calming down.
@@ -135,9 +161,9 @@ const preloaded = ["happy", "neutral", "sad", "eating_001", "eating_002"].map((n
 const CHEWS = 4;
 const CHEW_MS = 150; // how long the mouth stays open, and then closed
 
-function chew() {
+function chew(bites = CHEWS) {
   const frames = [];
-  for (let i = 0; i < CHEWS; i++) {
+  for (let i = 0; i < bites; i++) {
     frames.push(["eating_001", CHEW_MS], ["eating_002", CHEW_MS]);
   }
   playFaces(frames);
@@ -145,15 +171,16 @@ function chew() {
   // The head gets a little squashed with every bite.
   document.getElementById("head-group").animate(
     { scale: ["0.98 1.02", "1.03 0.96", "0.98 1.02"] },
-    { duration: CHEW_MS * 2, iterations: CHEWS, easing: "ease-in-out" }
+    { duration: CHEW_MS * 2, iterations: bites, easing: "ease-in-out" }
   );
 }
 
-// The tip is the chips sticking out of the can.
+// The tip is the chips sticking out of the can. Holding the can starts the chip
+// rain (rain.js).
 makeDraggable(document.getElementById("chips"), faceHitbox, { x: 0.25, y: 0.33 }, () => {
   feed();
   chew();
-});
+}, () => startRain());
 
 // --- Slap and cuddle ---
 

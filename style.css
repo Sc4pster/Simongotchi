@@ -140,3 +140,115 @@ body {
   right: -5vw;
   width: min(42vw, 24dvh);
 }
+
+/* Held down: shakes more and more until the chip rain starts (HOLD_MS in controls.js) */
+.prop.charging {
+  animation: charge 1s linear;
+}
+
+@keyframes charge {
+  0%   { scale: 1;    rotate: 0deg; }
+  15%  { scale: 1;    rotate: 0deg; }
+  25%  { scale: 1.03; rotate: -2deg; }
+  33%  { scale: 1.05; rotate: 2deg; }
+  41%  { scale: 1.08; rotate: -4deg; }
+  49%  { scale: 1.1;  rotate: 4deg; }
+  56%  { scale: 1.13; rotate: -6deg; }
+  63%  { scale: 1.15; rotate: 6deg; }
+  69%  { scale: 1.18; rotate: -8deg; }
+  75%  { scale: 1.2;  rotate: 8deg; }
+  80%  { scale: 1.23; rotate: -10deg; }
+  85%  { scale: 1.26; rotate: 10deg; }
+  90%  { scale: 1.29; rotate: -12deg; }
+  95%  { scale: 1.32; rotate: 12deg; }
+  100% { scale: 1.35; rotate: 0deg; }
+}
+
+/* --- Chip rain --- */
+
+#pet {
+  transition: scale 0.5s ease-in-out, translate 0.5s ease-in-out;
+}
+
+/* Small, and standing at the bottom of the screen. 100% is the pet's own height. */
+body.raining #pet {
+  scale: 0.45;
+  translate: var(--rain-x, 0px) calc((100dvh - 100%) / 2 - 12px - env(safe-area-inset-bottom));
+}
+
+/* While playing, the pet follows the finger without delay */
+body.raining.playing #pet {
+  transition: none;
+}
+
+body.raining .prop {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#rain {
+  position: fixed;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  font: bold 28px ui-rounded, system-ui, sans-serif;
+}
+
+body.raining #rain {
+  display: block;
+}
+
+.rain-chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+
+#rain-score,
+#rain-lives,
+#rain-quit {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top));
+}
+
+#rain-score {
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 44px;
+}
+
+#rain-lives {
+  left: 12px;
+}
+
+#rain-lives img {
+  width: 36px;
+}
+
+#rain-lives img.lost {
+  opacity: 0.2;
+}
+
+#rain-quit {
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+#rain-message {
+  position: absolute;
+  top: 35%;
+  left: 16px;
+  right: 16px;
+  text-align: center;
+  white-space: pre-line; /* keep the line breaks from the text */
+}
