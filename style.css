@@ -129,3 +129,8 @@ body {
 #razor {
   left: -4vw;
 }
+
+#chips {
+  right: -5vw;
+  width: min(42vw, 24dvh);
+}

@@ -54,7 +54,7 @@ function load() {
 
 
 // Points lost per hour.
-const LOSS = { entropy: 80/72, hunger: 100/48, affection: 100/36};
+const LOSS = { entropy: 80/48, hunger: 100/24, affection: 100/18};
 
 // Apply the time since pet.lastUpdated to all three stats.
 function catchUp() {
@@ -81,15 +81,30 @@ function shave() {
 
 // One cuddle: raise affection and save.
 function cuddle() {
-  // TODO
+  catchUp();
+  pet.affection += 10;
+  if (pet.affection > 100) pet.affection = 100;
+  save();
+}
+
+
+// One portion of food: raise hunger and save. (100 = full, 0 = starving)
+function feed() {
+  catchUp();
+  pet.hunger += 20;
+  if (pet.hunger > 100) pet.hunger = 100;
+  save();
 }
 
 
 // Which face fits the pet's stats right now?
 //   returns: "happy", "neutral" or "sad"
 function moodFace() {
-  // TODO: your logic
-  return "neutral";
+  // My Idea: leaving the entropy out of his happyness, so the shaving is it's seperate thing (I can be happy and sad no matter how I look haha)
+  let moodFactor = (pet.affection + pet.hunger) / 2;
+  if (moodFactor >= 75) return "happy";
+  else if (moodFactor >= 50) return "neutral";
+  else return "sad";
 }
 
 
@@ -105,7 +120,7 @@ function main() { /* is this how it works in JavaScript? */
 
 
 main();
-
+setInterval(main, 60000);
 
 // helper functions
 function milliesToHour(millies) {

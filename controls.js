@@ -104,18 +104,55 @@ function showFace(name) {
   faceImg.src = `assets/me/face/me_f_${name}.png`;
 }
 
-// Show a face for a moment, then go back to the one that fits the stats.
-function react(name, milliseconds) {
-  showFace(name);
+// Show some faces one after the other, then go back to the one that fits the stats.
+//   frames: a list of [name, milliseconds] pairs
+function playFaces(frames) {
   clearTimeout(reactionTimer); // a new reaction replaces the old one
-  reactionTimer = setTimeout(() => showFace(moodFace()), milliseconds);
+  reactionTimer = null;
+  if (frames.length === 0) {
+    showFace(moodFace());
+    return;
+  }
+  const [[name, milliseconds], ...rest] = frames; // split off the first, like in Python
+  showFace(name);
+  reactionTimer = setTimeout(() => playFaces(rest), milliseconds);
+}
+
+// Show one face for a moment.
+function react(name, milliseconds) {
+  playFaces([[name, milliseconds]]);
 }
 
 // Load these now, so the face doesn't flicker the first time it changes.
-const preloaded = ["happy", "neutral", "sad"].map((name) => {
+const preloaded = ["happy", "neutral", "sad", "eating_001", "eating_002"].map((name) => {
   const image = new Image();
   image.src = `assets/me/face/me_f_${name}.png`;
   return image;
+});
+
+// --- Food ---
+
+const CHEWS = 4;
+const CHEW_MS = 150; // how long the mouth stays open, and then closed
+
+function chew() {
+  const frames = [];
+  for (let i = 0; i < CHEWS; i++) {
+    frames.push(["eating_001", CHEW_MS], ["eating_002", CHEW_MS]);
+  }
+  playFaces(frames);
+
+  // The head gets a little squashed with every bite.
+  document.getElementById("head-group").animate(
+    { scale: ["0.98 1.02", "1.03 0.96", "0.98 1.02"] },
+    { duration: CHEW_MS * 2, iterations: CHEWS, easing: "ease-in-out" }
+  );
+}
+
+// The tip is the chips sticking out of the can.
+makeDraggable(document.getElementById("chips"), faceHitbox, { x: 0.25, y: 0.33 }, () => {
+  feed();
+  chew();
 });
 
 // --- Slap and cuddle ---
@@ -212,6 +249,12 @@ petBox.addEventListener("pointerup", (event) => {
 petBox.addEventListener("pointercancel", () => { touch = null; });
 
 showFace(moodFace());
+
+// While the app stays open, the mood can change too. Skipped during a reaction,
+// which ends with the right face anyway.
+setInterval(() => {
+  if (reactionTimer === null) showFace(moodFace());
+}, 60000);
 
 // An iPhone often keeps the app in memory instead of reloading it, so main()
 // has to run again whenever the app comes back to the screen.
